@@ -3,7 +3,9 @@
 if [ -d "/home/frappe/frappe-bench/apps/frappe" ]; then
     echo "Bench already exists, skipping init"
     cd frappe-bench
-    bench start
+    # exec: if bench start stops, the container stops too, instead of falling through
+    # to `bench init` below and building a second bench inside this one.
+    exec bench start
 else
     echo "Creating new bench..."
 fi
