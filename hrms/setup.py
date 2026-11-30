@@ -271,6 +271,13 @@ def get_custom_fields():
 				"depends_on": "eval:!doc.__islocal",
 			},
 			{
+				"fieldname": "hide_birthday_in_app",
+				"fieldtype": "Check",
+				"label": _("Hide Birthday from Colleagues"),
+				"description": _("Don't show this employee's birthday on the employee app's Home screen"),
+				"insert_after": "date_of_birth",
+			},
+			{
 				"fieldname": "employment_type",
 				"fieldtype": "Link",
 				"ignore_user_permissions": 1,
