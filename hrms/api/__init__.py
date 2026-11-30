@@ -1,8 +1,11 @@
+import calendar
+
 import frappe
 from frappe import _
 from frappe.model import get_permitted_fields
 from frappe.model.workflow import get_workflow_name
-from frappe.query_builder import Order
+from frappe.query_builder import DatePart, Order
+from frappe.query_builder.functions import Extract
 from frappe.utils import add_days, date_diff, getdate, strip_html
 
 from erpnext.setup.doctype.employee.employee import get_holiday_list_for_employee
@@ -105,6 +108,44 @@ def get_hr_settings() -> dict:
 		allow_geolocation_tracking=settings.allow_geolocation_tracking,
 		prevent_self_leave_approval=settings.prevent_self_leave_approval,
 		enable_multi_currency_expense_claim=settings.enable_multi_currency_expense_claim,
+	)
+
+
+# Birthdays
+@frappe.whitelist()
+def get_todays_birthdays() -> list[dict]:
+	"""Colleagues in the current employee's company whose birthday is today.
+
+	Only the name and image are returned, never the date of birth, so the year
+	(and age) is not exposed. Employees who opted out are skipped. Feb 29
+	birthdays are shown on Feb 28 in non-leap years.
+	"""
+	company = frappe.db.get_value(
+		"Employee", {"user_id": frappe.session.user, "status": "Active"}, "company"
+	)
+	if not company:
+		return []
+
+	today = getdate()
+	Employee = frappe.qb.DocType("Employee")
+	day = Extract(DatePart.day, Employee.date_of_birth)
+	month = Extract(DatePart.month, Employee.date_of_birth)
+
+	is_birthday = (day == today.day) & (month == today.month)
+	if today.month == 2 and today.day == 28 and not calendar.isleap(today.year):
+		is_birthday = is_birthday | ((day == 29) & (month == 2))
+
+	return (
+		frappe.qb.from_(Employee)
+		.select(Employee.name, Employee.employee_name, Employee.image)
+		.where(
+			is_birthday
+			& (Employee.company == company)
+			& (Employee.status == "Active")
+			& (Employee.hide_birthday_in_app == 0)
+		)
+		.orderby(Employee.employee_name)
+		.run(as_dict=True)
 	)
 
 
