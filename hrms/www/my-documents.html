@@ -1,0 +1,223 @@
+{% extends "templates/web.html" %}
+
+{% block title %}{{ _("My Documents") }}{% endblock %}
+
+{% block page_content %}
+<style>
+	.hrd-wrap { max-width: 880px; margin: 0 auto; padding: 8px 0 48px; }
+	.hrd-wrap h1 { font-size: 1.6rem; margin-bottom: 4px; }
+	.hrd-sub { color: var(--text-muted, #6b7280); margin-bottom: 20px; }
+	.hrd-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border-color, #e5e7eb); margin-bottom: 16px; overflow-x: auto; }
+	.hrd-tab { background: none; border: none; padding: 10px 14px; font-weight: 500; color: var(--text-muted, #6b7280); border-bottom: 2px solid transparent; white-space: nowrap; cursor: pointer; }
+	.hrd-tab.active { color: var(--text-color, #111827); border-bottom-color: var(--primary, #2563eb); }
+	.hrd-badge { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 6px; border-radius: 10px; background: #dc2626; color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
+	.hrd-card { border: 1px solid var(--border-color, #e5e7eb); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+	.hrd-card h3 { font-size: 1rem; margin: 0 0 4px; }
+	.hrd-card p { margin: 0; color: var(--text-muted, #6b7280); font-size: 0.9rem; }
+	.hrd-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+	.hrd-btn { border: 1px solid var(--border-color, #d1d5db); background: #fff; border-radius: 8px; padding: 6px 12px; font-size: 0.875rem; cursor: pointer; color: inherit; text-decoration: none; }
+	.hrd-btn.primary { background: var(--primary, #2563eb); border-color: var(--primary, #2563eb); color: #fff; }
+	.hrd-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+	.hrd-pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 500; margin-left: 6px; }
+	.hrd-pill.red { background: #fee2e2; color: #991b1b; } .hrd-pill.orange { background: #ffedd5; color: #9a3412; }
+	.hrd-pill.green { background: #dcfce7; color: #166534; } .hrd-pill.gray { background: #f3f4f6; color: #374151; }
+	.hrd-empty { color: var(--text-muted, #6b7280); padding: 24px 0; text-align: center; }
+	.hrd-modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 1050; padding: 16px; }
+	.hrd-modal.open { display: flex; }
+	.hrd-dialog { background: #fff; border-radius: 12px; width: 100%; max-width: 760px; max-height: 92vh; display: flex; flex-direction: column; }
+	.hrd-dialog header, .hrd-dialog footer { padding: 14px 18px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+	.hrd-dialog footer { border-bottom: none; border-top: 1px solid #e5e7eb; }
+	.hrd-dialog .hrd-body { padding: 4px 18px 16px; overflow-y: auto; line-height: 1.55; }
+	.hrd-dialog .hrd-body h3 { font-size: 1rem; margin-top: 16px; }
+	.hrd-close { background: none; border: none; font-size: 22px; line-height: 1; cursor: pointer; }
+	.hrd-hint { font-size: 0.85rem; color: #6b7280; }
+</style>
+
+<div class="hrd-wrap">
+	<h1>{{ _("My Documents") }}</h1>
+	{% if not employee %}
+		<p class="hrd-sub">{{ _("Your user account is not linked to an employee record. Please contact HR.") }}</p>
+	{% else %}
+		<p class="hrd-sub">{{ employee.employee_name }} · {{ employee.company }}</p>
+		<div class="hrd-tabs" role="tablist">
+			<button class="hrd-tab active" data-tab="todo" role="tab">{{ _("To Do") }}<span class="hrd-badge" id="hrd-todo-count" hidden></span></button>
+			<button class="hrd-tab" data-tab="role" role="tab">{{ _("My Role") }}</button>
+			<button class="hrd-tab" data-tab="policies" role="tab">{{ _("Policies") }}</button>
+			<button class="hrd-tab" data-tab="contracts" role="tab">{{ _("Contracts & Letters") }}</button>
+		</div>
+		<div id="hrd-todo"></div>
+		<div id="hrd-role" hidden></div>
+		<div id="hrd-policies" hidden></div>
+		<div id="hrd-contracts" hidden></div>
+	{% endif %}
+</div>
+
+<div class="hrd-modal" id="hrd-modal" aria-modal="true" role="dialog">
+	<div class="hrd-dialog">
+		<header>
+			<strong id="hrd-modal-title"></strong>
+			<button class="hrd-close" id="hrd-modal-close" aria-label="{{ _('Close') }}">&times;</button>
+		</header>
+		<div class="hrd-body" id="hrd-modal-body"></div>
+		<footer id="hrd-modal-footer">
+			<label class="hrd-hint" style="display:flex;gap:8px;align-items:center;margin:0;">
+				<input type="checkbox" id="hrd-confirm" disabled>
+				<span id="hrd-confirm-label">{{ _("Scroll to the end to confirm") }}</span>
+			</label>
+			<button class="hrd-btn primary" id="hrd-ack-btn" disabled>{{ _("Acknowledge") }}</button>
+		</footer>
+	</div>
+</div>
+{% endblock %}
+
+{% block script %}
+{{ super() }}
+<script>
+(() => {
+	const API = "hrms.hr_documents.policies.portal";
+	const esc = (s) => frappe.utils.escape_html(s == null ? "" : String(s));
+	const date = (d) => (d ? frappe.datetime.str_to_user(String(d).slice(0, 10)) : "");
+	const pill = (status) => {
+		const colour = { Overdue: "red", Pending: "orange", Acknowledged: "green", Active: "green" }[status] || "gray";
+		return `<span class="hrd-pill ${colour}">${esc(__(status))}</span>`;
+	};
+	const dl = (kind, name, fmt, label) =>
+		`<a class="hrd-btn" href="/api/method/${API}.download?kind=${kind}&name=${encodeURIComponent(name)}&fmt=${fmt}">${label}</a>`;
+
+	let data = null;
+	let current = null;
+
+	function load() {
+		frappe.call({ method: `${API}.get_my_documents` }).then(({ message }) => {
+			data = message;
+			render();
+		});
+	}
+
+	const items = () => [...data.job_descriptions, ...data.policies];
+
+	function policyCard(p, withAction) {
+		const status = p.ack_status ? pill(p.ack_status) : "";
+		const due = p.ack_status === "Pending" || p.ack_status === "Overdue" ? ` · ${__("Due")} ${date(p.due_date)}` : "";
+		const done = p.ack_status === "Acknowledged" ? ` · ${__("Acknowledged")} ${date(p.acknowledged_on)}` : "";
+		const open = withAction && p.ack && p.ack_status !== "Acknowledged" ? __("Read and acknowledge") : __("Read");
+		const kind = p.kind || "policy";
+		return `<div class="hrd-card">
+			<div style="flex:1;min-width:220px">
+				<h3>${esc(p.title)}${status}</h3>
+				<p>${esc(p.category)} · ${__("Version")} ${esc(p.version)}${due}${done}</p>
+				${p.summary ? `<p style="margin-top:6px">${esc(p.summary)}</p>` : ""}
+			</div>
+			<div class="hrd-actions">
+				<button class="hrd-btn ${withAction ? "primary" : ""}" data-open="${esc(p.name)}" data-kind="${kind}">${open}</button>
+				${dl(kind, p.name, "pdf", "PDF")}${dl(kind, p.name, "docx", "Word")}
+			</div>
+		</div>`;
+	}
+
+	function render() {
+		const todo = items().filter((p) => p.ack_status === "Pending" || p.ack_status === "Overdue");
+		const badge = document.getElementById("hrd-todo-count");
+		badge.hidden = !todo.length;
+		badge.textContent = todo.length;
+
+		document.getElementById("hrd-todo").innerHTML = todo.length
+			? todo.map((p) => policyCard(p, true)).join("")
+			: `<div class="hrd-empty">${__("You are all caught up. Nothing needs your attention.")}</div>`;
+
+		document.getElementById("hrd-role").innerHTML = data.job_descriptions.length
+			? data.job_descriptions.map((p) => policyCard(p, false)).join("")
+			: `<div class="hrd-empty">${__("No approved job description for your role yet.")}</div>`;
+
+		document.getElementById("hrd-policies").innerHTML = data.policies.length
+			? data.policies.map((p) => policyCard(p, false)).join("")
+			: `<div class="hrd-empty">${__("No published policies apply to you yet.")}</div>`;
+
+		const contracts = data.contracts.map(
+			(c) => `<div class="hrd-card">
+				<div style="flex:1;min-width:220px">
+					<h3>${esc(__("Contract"))} ${esc(c.name)}${pill(c.status)}</h3>
+					<p>${esc(c.contract_category)} · ${esc(c.designation || "")} · ${date(c.start_date)}${c.end_date ? " – " + date(c.end_date) : ""}</p>
+				</div>
+				<div class="hrd-actions">
+					${c.pdf_file || c.signed_file ? dl("contract", c.name, "pdf", c.signed_file ? __("Signed PDF") : "PDF") : ""}
+					${c.docx_file ? dl("contract", c.name, "docx", "Word") : ""}
+				</div>
+			</div>`,
+		);
+		const letters = data.letters.map(
+			(l) => `<div class="hrd-card">
+				<div style="flex:1"><h3>${esc(__("Appointment Letter"))}</h3><p>${date(l.appointment_date || l.letter_date)}</p></div>
+				<div class="hrd-actions">${dl("letter", l.name, "pdf", "PDF")}</div>
+			</div>`,
+		);
+		document.getElementById("hrd-contracts").innerHTML =
+			[...contracts, ...letters].join("") || `<div class="hrd-empty">${__("No contracts or letters yet.")}</div>`;
+	}
+
+	// Tabs
+	document.querySelectorAll(".hrd-tab").forEach((tab) =>
+		tab.addEventListener("click", () => {
+			document.querySelectorAll(".hrd-tab").forEach((t) => t.classList.toggle("active", t === tab));
+			["todo", "role", "policies", "contracts"].forEach((id) => {
+				document.getElementById(`hrd-${id}`).hidden = id !== tab.dataset.tab;
+			});
+		}),
+	);
+
+	// Reading and acknowledging
+	const modal = document.getElementById("hrd-modal");
+	const body = document.getElementById("hrd-modal-body");
+	const confirmBox = document.getElementById("hrd-confirm");
+	const ackBtn = document.getElementById("hrd-ack-btn");
+
+	function unlockIfRead() {
+		if (body.scrollTop + body.clientHeight >= body.scrollHeight - 24) {
+			confirmBox.disabled = false;
+			document.getElementById("hrd-confirm-label").textContent =
+				current && current.kind === "jd"
+					? __("I have read and understood my job description")
+					: __("I have read and understood this policy");
+		}
+	}
+
+	document.addEventListener("click", (e) => {
+		const name = e.target.dataset && e.target.dataset.open;
+		if (!name) return;
+		const kind = e.target.dataset.kind || "policy";
+		current = items().find((p) => p.name === name && (p.kind || "policy") === kind);
+		const method = kind === "jd" ? "get_job_description" : "get_policy";
+		frappe.call({ method: `${API}.${method}`, args: { name } }).then(({ message }) => {
+			document.getElementById("hrd-modal-title").textContent = `${message.title} · v${message.version}`;
+			body.innerHTML = message.body;
+			body.scrollTop = 0;
+			const needsAck = current.ack && current.ack_status !== "Acknowledged";
+			document.getElementById("hrd-modal-footer").hidden = !needsAck;
+			confirmBox.checked = false;
+			confirmBox.disabled = true;
+			ackBtn.disabled = true;
+			document.getElementById("hrd-confirm-label").textContent = __("Scroll to the end to confirm");
+			modal.classList.add("open");
+			setTimeout(unlockIfRead, 50);
+		});
+	});
+
+	body.addEventListener("scroll", unlockIfRead);
+	confirmBox.addEventListener("change", () => (ackBtn.disabled = !confirmBox.checked));
+	const close = () => modal.classList.remove("open");
+	document.getElementById("hrd-modal-close").addEventListener("click", close);
+	modal.addEventListener("click", (e) => e.target === modal && close());
+
+	ackBtn.addEventListener("click", () => {
+		ackBtn.disabled = true;
+		frappe.call({ method: `${API}.acknowledge`, args: { ack: current.ack } }).then(() => {
+			close();
+			frappe.show_alert({ message: __("Thank you. Your acknowledgement is recorded."), indicator: "green" });
+			load();
+		});
+	});
+
+	if (document.getElementById("hrd-todo")) load();
+})();
+</script>
+{% endblock %}

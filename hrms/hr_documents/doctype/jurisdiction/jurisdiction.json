@@ -1,0 +1,261 @@
+{
+ "actions": [],
+ "autoname": "field:jurisdiction_name",
+ "creation": "2026-11-28 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "jurisdiction_name",
+  "country",
+  "law_name",
+  "cb_1",
+  "last_verified_on",
+  "verified_by",
+  "sb_terms",
+  "temporary_max_months",
+  "fixed_term_max_months",
+  "probation_max_months",
+  "cb_2",
+  "max_weekly_hours",
+  "ramadan_weekly_hours",
+  "work_days_per_week",
+  "sb_pay",
+  "overtime_rate",
+  "holiday_overtime_rate",
+  "pension_employee_percent",
+  "pension_employer_percent",
+  "cb_3",
+  "annual_leave_days",
+  "sick_leave_days",
+  "family_leave_days",
+  "maternity_leave_days",
+  "paternity_leave_days",
+  "sb_notice",
+  "notice_rules",
+  "sb_sources",
+  "source_notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "jurisdiction_name",
+   "fieldtype": "Data",
+   "label": "Jurisdiction",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Country",
+   "options": "Country",
+   "reqd": 1
+  },
+  {
+   "fieldname": "law_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Governing Law"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "last_verified_on",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Last Verified On"
+  },
+  {
+   "fieldname": "verified_by",
+   "fieldtype": "Link",
+   "label": "Verified By",
+   "options": "User"
+  },
+  {
+   "fieldname": "sb_terms",
+   "fieldtype": "Section Break",
+   "label": "Contract Terms"
+  },
+  {
+   "default": "3",
+   "fieldname": "temporary_max_months",
+   "fieldtype": "Int",
+   "label": "Temporary Contract Max (Months)",
+   "reqd": 1
+  },
+  {
+   "default": "24",
+   "description": "Contracts longer than this get a warning, not an error.",
+   "fieldname": "fixed_term_max_months",
+   "fieldtype": "Int",
+   "label": "Fixed-term Warning Above (Months)"
+  },
+  {
+   "default": "3",
+   "fieldname": "probation_max_months",
+   "fieldtype": "Int",
+   "label": "Probation Max (Months)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "48",
+   "fieldname": "max_weekly_hours",
+   "fieldtype": "Float",
+   "label": "Normal Weekly Hours"
+  },
+  {
+   "default": "36",
+   "fieldname": "ramadan_weekly_hours",
+   "fieldtype": "Float",
+   "label": "Ramadan Weekly Hours"
+  },
+  {
+   "default": "6",
+   "fieldname": "work_days_per_week",
+   "fieldtype": "Int",
+   "label": "Work Days per Week"
+  },
+  {
+   "fieldname": "sb_pay",
+   "fieldtype": "Section Break",
+   "label": "Overtime and Leave"
+  },
+  {
+   "default": "1.25",
+   "fieldname": "overtime_rate",
+   "fieldtype": "Float",
+   "label": "Overtime Rate (x hourly)"
+  },
+  {
+   "default": "1.5",
+   "fieldname": "holiday_overtime_rate",
+   "fieldtype": "Float",
+   "label": "Holiday Overtime Rate (x hourly)"
+  },
+  {
+   "default": "7",
+   "fieldname": "pension_employee_percent",
+   "fieldtype": "Percent",
+   "label": "Pension, Employee %"
+  },
+  {
+   "default": "7",
+   "fieldname": "pension_employer_percent",
+   "fieldtype": "Percent",
+   "label": "Pension, Employer %"
+  },
+  {
+   "fieldname": "cb_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "30",
+   "fieldname": "annual_leave_days",
+   "fieldtype": "Int",
+   "label": "Annual Leave (Days)"
+  },
+  {
+   "default": "30",
+   "fieldname": "sick_leave_days",
+   "fieldtype": "Int",
+   "label": "Sick Leave (Days)"
+  },
+  {
+   "default": "10",
+   "fieldname": "family_leave_days",
+   "fieldtype": "Int",
+   "label": "Family Responsibility Leave (Days)"
+  },
+  {
+   "default": "60",
+   "fieldname": "maternity_leave_days",
+   "fieldtype": "Int",
+   "label": "Maternity Leave (Days)"
+  },
+  {
+   "default": "3",
+   "fieldname": "paternity_leave_days",
+   "fieldtype": "Int",
+   "label": "Paternity Leave (Days)"
+  },
+  {
+   "fieldname": "sb_notice",
+   "fieldtype": "Section Break",
+   "label": "Notice of Termination"
+  },
+  {
+   "fieldname": "notice_rules",
+   "fieldtype": "Table",
+   "label": "Notice Rules",
+   "options": "Jurisdiction Notice Rule"
+  },
+  {
+   "fieldname": "sb_sources",
+   "fieldtype": "Section Break",
+   "label": "Sources"
+  },
+  {
+   "description": "Where each value comes from. Values are defaults only; confirm with a lawyer.",
+   "fieldname": "source_notes",
+   "fieldtype": "Text Editor",
+   "label": "Sources and Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-11-28 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HR Documents",
+ "name": "Jurisdiction",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR User",
+   "share": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "jurisdiction_name",
+ "track_changes": 1
+}

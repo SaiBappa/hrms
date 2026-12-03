@@ -1,0 +1,178 @@
+{
+ "actions": [],
+ "autoname": "field:template_name",
+ "creation": "2026-11-28 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "template_name",
+  "company",
+  "jurisdiction",
+  "cb_1",
+  "residency",
+  "contract_category",
+  "status",
+  "version",
+  "sb_heading",
+  "document_title",
+  "preamble",
+  "sb_clauses",
+  "clauses",
+  "sb_closing",
+  "closing"
+ ],
+ "fields": [
+  {
+   "fieldname": "template_name",
+   "fieldtype": "Data",
+   "label": "Template Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "description": "Leave empty to make the template available to every company.",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "jurisdiction",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Jurisdiction",
+   "options": "Jurisdiction",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "residency",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Residency",
+   "options": "Local\nForeign",
+   "reqd": 1
+  },
+  {
+   "fieldname": "contract_category",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Contract Category",
+   "options": "Temporary\nFixed-term\nPermanent",
+   "reqd": 1
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Draft\nPublished\nRetired"
+  },
+  {
+   "default": "1",
+   "fieldname": "version",
+   "fieldtype": "Int",
+   "label": "Version",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_heading",
+   "fieldtype": "Section Break",
+   "label": "Heading"
+  },
+  {
+   "default": "Contract of Employment",
+   "fieldname": "document_title",
+   "fieldtype": "Data",
+   "label": "Document Title",
+   "reqd": 1
+  },
+  {
+   "description": "Printed before the numbered clauses. Jinja placeholders allowed.",
+   "fieldname": "preamble",
+   "fieldtype": "Text Editor",
+   "label": "Preamble"
+  },
+  {
+   "fieldname": "sb_clauses",
+   "fieldtype": "Section Break",
+   "label": "Clauses"
+  },
+  {
+   "fieldname": "clauses",
+   "fieldtype": "Table",
+   "label": "Clauses",
+   "options": "Contract Template Clause",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sb_closing",
+   "fieldtype": "Section Break",
+   "label": "Closing"
+  },
+  {
+   "description": "Printed after the clauses, before signatures.",
+   "fieldname": "closing",
+   "fieldtype": "Text Editor",
+   "label": "Closing Text"
+  }
+ ],
+ "links": [],
+ "modified": "2026-11-28 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HR Documents",
+ "name": "Contract Template",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR User",
+   "share": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "template_name",
+ "track_changes": 1
+}

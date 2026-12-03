@@ -1,0 +1,63 @@
+{
+ "actions": [],
+ "creation": "2026-11-28 18:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "employee_grade",
+  "level_title",
+  "extra_responsibilities",
+  "extra_authority",
+  "extra_requirements"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "fieldname": "employee_grade",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Employee Grade",
+   "options": "Employee Grade",
+   "reqd": 1
+  },
+  {
+   "columns": 2,
+   "description": "e.g. Senior Engineer",
+   "fieldname": "level_title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Level Title"
+  },
+  {
+   "columns": 3,
+   "fieldname": "extra_responsibilities",
+   "fieldtype": "Text Editor",
+   "in_list_view": 1,
+   "label": "Additional Responsibilities"
+  },
+  {
+   "fieldname": "extra_authority",
+   "fieldtype": "Small Text",
+   "label": "Wider Authority"
+  },
+  {
+   "columns": 3,
+   "fieldname": "extra_requirements",
+   "fieldtype": "Text Editor",
+   "in_list_view": 1,
+   "label": "Additional Experience and Qualifications"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-28 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HR Documents",
+ "name": "Job Description Level",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
