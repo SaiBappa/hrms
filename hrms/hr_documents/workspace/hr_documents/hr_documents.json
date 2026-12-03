@@ -1,7 +1,16 @@
 {
  "app": "hrms",
- "charts": [],
- "content": "[{\"id\":\"hrd-header\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Your Shortcuts</b></span>\",\"col\":12}},{\"id\":\"hrd-sc-0\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"HR Policy\",\"col\":3}},{\"id\":\"hrd-sc-1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Job Description\",\"col\":3}},{\"id\":\"hrd-sc-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Employee Contract\",\"col\":3}},{\"id\":\"hrd-sc-3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Acknowledgement\",\"col\":3}},{\"id\":\"hrd-report\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Policy Acknowledgement Compliance\",\"col\":3}}]",
+ "charts": [
+  {
+   "chart_name": "Policies by Status",
+   "label": "Policies by Status"
+  },
+  {
+   "chart_name": "Acknowledgements by Status",
+   "label": "Acknowledgements by Status"
+  }
+ ],
+ "content": "[{\"id\":\"hrd-h1\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Policies</b></span>\",\"col\":12}},{\"id\":\"hrd-nc0\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Published Policies\",\"col\":4}},{\"id\":\"hrd-nc1\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Policies Awaiting Approval\",\"col\":4}},{\"id\":\"hrd-nc2\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Policies Due for Review\",\"col\":4}},{\"id\":\"hrd-ch0\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Policies by Status\",\"col\":6}},{\"id\":\"hrd-ch1\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Acknowledgements by Status\",\"col\":6}},{\"id\":\"hrd-h2\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Acknowledgements and Contracts</b></span>\",\"col\":12}},{\"id\":\"hrd-nc3\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Pending Acknowledgements\",\"col\":4}},{\"id\":\"hrd-nc4\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Overdue Acknowledgements\",\"col\":4}},{\"id\":\"hrd-nc5\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Contracts Ending in 90 Days\",\"col\":4}},{\"id\":\"hrd-ql0\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Draft Policies\",\"col\":4}},{\"id\":\"hrd-ql1\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Overdue Acknowledgements\",\"col\":4}},{\"id\":\"hrd-ql2\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Contracts Awaiting Signature\",\"col\":4}},{\"id\":\"hrd-header\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Your Shortcuts</b></span>\",\"col\":12}},{\"id\":\"hrd-sc-0\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"HR Policy\",\"col\":3}},{\"id\":\"hrd-sc-1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Job Description\",\"col\":3}},{\"id\":\"hrd-sc-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Employee Contract\",\"col\":3}},{\"id\":\"hrd-sc-3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Acknowledgement\",\"col\":3}},{\"id\":\"hrd-report\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Policy Acknowledgement Compliance\",\"col\":3}}]",
  "creation": "2026-12-03 12:00:00.000000",
  "custom_blocks": [],
  "docstatus": 0,
@@ -13,15 +22,56 @@
  "is_hidden": 0,
  "label": "HR Documents",
  "links": [],
- "modified": "2026-12-03 12:00:00.000000",
+ "modified": "2026-12-03 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "HR Documents",
  "name": "HR Documents",
- "number_cards": [],
+ "number_cards": [
+  {
+   "label": "Published Policies",
+   "number_card_name": "Published Policies"
+  },
+  {
+   "label": "Policies Awaiting Approval",
+   "number_card_name": "Policies Awaiting Approval"
+  },
+  {
+   "label": "Policies Due for Review",
+   "number_card_name": "Policies Due for Review"
+  },
+  {
+   "label": "Pending Acknowledgements",
+   "number_card_name": "Pending Acknowledgements"
+  },
+  {
+   "label": "Overdue Acknowledgements",
+   "number_card_name": "Overdue Acknowledgements"
+  },
+  {
+   "label": "Contracts Ending in 90 Days",
+   "number_card_name": "Contracts Ending in 90 Days"
+  }
+ ],
  "owner": "Administrator",
  "parent_page": "",
  "public": 1,
- "quick_lists": [],
+ "quick_lists": [
+  {
+   "document_type": "HR Policy",
+   "label": "Draft Policies",
+   "quick_list_filter": "{\"status\": \"Draft\"}"
+  },
+  {
+   "document_type": "Document Acknowledgement",
+   "label": "Overdue Acknowledgements",
+   "quick_list_filter": "{\"status\": \"Overdue\"}"
+  },
+  {
+   "document_type": "Employee Contract",
+   "label": "Contracts Awaiting Signature",
+   "quick_list_filter": "{\"status\": \"Sent for Signature\"}"
+  }
+ ],
  "roles": [],
  "sequence_id": 10.0,
  "shortcuts": [
