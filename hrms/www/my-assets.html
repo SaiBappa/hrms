@@ -1,0 +1,175 @@
+{% extends "templates/web.html" %}
+
+{% block title %}{{ _("My Assets") }}{% endblock %}
+
+{% block page_content %}
+<style>
+	.mya-wrap { max-width: 880px; margin: 0 auto; padding: 8px 0 48px; }
+	.mya-wrap h1 { font-size: 1.6rem; margin-bottom: 4px; }
+	.mya-sub { color: var(--text-muted, #6b7280); margin-bottom: 20px; }
+	.mya-section { font-size: 1rem; font-weight: 600; margin: 22px 0 10px; }
+	.mya-card { border: 1px solid var(--border-color, #e5e7eb); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+	.mya-card.pending { border-color: #fdba74; background: #fffbf5; }
+	.mya-card h3 { font-size: 1rem; margin: 0 0 4px; }
+	.mya-card p { margin: 0; color: var(--text-muted, #6b7280); font-size: 0.9rem; }
+	.mya-btn { border: 1px solid var(--border-color, #d1d5db); background: #fff; border-radius: 8px; padding: 6px 12px; font-size: 0.875rem; cursor: pointer; color: inherit; }
+	.mya-btn.primary { background: var(--primary, #2563eb); border-color: var(--primary, #2563eb); color: #fff; }
+	.mya-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+	.mya-pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 500; margin-left: 6px; }
+	.mya-pill.orange { background: #ffedd5; color: #9a3412; } .mya-pill.green { background: #dcfce7; color: #166534; }
+	.mya-pill.gray { background: #f3f4f6; color: #374151; }
+	.mya-accepted { margin-top: 6px !important; color: #166534 !important; font-weight: 500; }
+	.mya-empty { color: var(--text-muted, #6b7280); padding: 24px 0; text-align: center; }
+	.mya-modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 1050; padding: 16px; }
+	.mya-modal.open { display: flex; }
+	.mya-dialog { background: #fff; border-radius: 12px; width: 100%; max-width: 600px; max-height: 92vh; display: flex; flex-direction: column; }
+	.mya-dialog header, .mya-dialog footer { padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+	.mya-dialog header { border-bottom: 1px solid #e5e7eb; }
+	.mya-dialog footer { border-top: 1px solid #e5e7eb; justify-content: flex-end; }
+	.mya-body { padding: 14px 18px; overflow-y: auto; line-height: 1.55; }
+	.mya-body dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0 0 14px; font-size: 0.9rem; }
+	.mya-body dt { color: #6b7280; font-weight: 400; } .mya-body dd { margin: 0; }
+	.mya-body ol { padding-left: 20px; margin: 0 0 14px; }
+	.mya-body li { margin-bottom: 6px; }
+	.mya-agree { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; margin: 0; }
+	.mya-agree input { margin-top: 4px; }
+	.mya-close { background: none; border: none; font-size: 22px; line-height: 1; cursor: pointer; }
+</style>
+
+<div class="mya-wrap">
+	<h1>{{ _("My Assets") }}</h1>
+	{% if not employee %}
+		<p class="mya-sub">{{ _("Your user account is not linked to an employee record. Please contact HR.") }}</p>
+	{% else %}
+		<p class="mya-sub">{{ employee.employee_name }} · {{ employee.company }}</p>
+		<div id="mya-list"></div>
+	{% endif %}
+</div>
+
+<div class="mya-modal" id="mya-modal" aria-modal="true" role="dialog" aria-labelledby="mya-modal-title">
+	<div class="mya-dialog">
+		<header>
+			<strong id="mya-modal-title">{{ _("Accept Asset") }}</strong>
+			<button class="mya-close" id="mya-close" aria-label="{{ _('Close') }}">&times;</button>
+		</header>
+		<div class="mya-body" id="mya-body"></div>
+		<footer>
+			<button class="mya-btn" id="mya-cancel">{{ _("Cancel") }}</button>
+			<button class="mya-btn primary" id="mya-accept" disabled>{{ _("Accept Asset") }}</button>
+		</footer>
+	</div>
+</div>
+{% endblock %}
+
+{% block script %}
+{{ super() }}
+<script>
+(() => {
+	const API = "hrms.hr.doctype.asset_acceptance.asset_acceptance";
+	const esc = (s) => frappe.utils.escape_html(s == null ? "" : String(s));
+	const list = document.getElementById("mya-list");
+	if (!list) return;
+
+	let rows = [];
+	let timeZone = "";
+	let current = null;
+
+	const pill = (status) => {
+		const colour = { Pending: "orange", Accepted: "green" }[status] || "gray";
+		const label = status === "Pending" ? __("Awaiting your acceptance") : __(status);
+		return `<span class="mya-pill ${colour}">${esc(label)}</span>`;
+	};
+
+	function card(r) {
+		const meta = [r.asset, r.asset_category, r.item_code].filter(Boolean).map(esc).join(" · ");
+		let lines = `<p>${meta}</p><p>${__("Issued on {0}", [esc(r.issued_on_display)])}</p>`;
+		if (r.accepted_on) lines += `<p class="mya-accepted">${__("Accepted on {0}", [esc(r.accepted_on_display)])}</p>`;
+		if (r.returned_on) lines += `<p>${__("Returned on {0}", [esc(r.returned_on_display)])}</p>`;
+		const action =
+			r.status === "Pending"
+				? `<button class="mya-btn primary" data-accept="${esc(r.name)}">${__("Review and accept")}</button>`
+				: "";
+		return `<div class="mya-card ${r.status === "Pending" ? "pending" : ""}">
+			<div style="flex:1;min-width:220px"><h3>${esc(r.asset_name || r.asset)}${pill(r.status)}</h3>${lines}</div>
+			${action}
+		</div>`;
+	}
+
+	function section(title, items) {
+		return items.length ? `<div class="mya-section">${title}</div>${items.map(card).join("")}` : "";
+	}
+
+	function render() {
+		const pending = rows.filter((r) => r.status === "Pending");
+		const held = rows.filter((r) => r.status === "Accepted");
+		const returned = rows.filter((r) => r.status === "Returned");
+		const tz = rows.length ? `<p class="mya-sub" style="font-size:0.8rem">${__("Times are shown in {0}", [esc(timeZone)])}</p>` : "";
+		list.innerHTML =
+			tz +
+			section(__("Waiting for your acceptance"), pending) +
+				section(__("Assets with you"), held) +
+				section(__("Returned"), returned) ||
+			`<div class="mya-empty">${__("No assets have been assigned to you.")}</div>`;
+	}
+
+	function load() {
+		frappe.call({ method: `${API}.get_my_assets` }).then(({ message }) => {
+			rows = message.assets || [];
+			timeZone = message.time_zone;
+			render();
+		});
+	}
+
+	const modal = document.getElementById("mya-modal");
+	const body = document.getElementById("mya-body");
+	const acceptBtn = document.getElementById("mya-accept");
+	const close = () => modal.classList.remove("open");
+
+	function open(r) {
+		current = r;
+		const terms = (r.declaration || "").split("\n").filter(Boolean);
+		body.innerHTML = `
+			<dl>
+				<dt>${__("Asset")}</dt><dd>${esc(r.asset_name || r.asset)} (${esc(r.asset)})</dd>
+				${r.asset_category ? `<dt>${__("Category")}</dt><dd>${esc(r.asset_category)}</dd>` : ""}
+				<dt>${__("Issued on")}</dt><dd>${esc(r.issued_on_display)} (${esc(timeZone)})</dd>
+			</dl>
+			<p>${__("By accepting this asset, I agree that:")}</p>
+			<ol>${terms.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>
+			<label class="mya-agree">
+				<input type="checkbox" id="mya-agree">
+				<span>${__("I have read and agree to the above, and I accept this asset.")}</span>
+			</label>`;
+		acceptBtn.disabled = true;
+		document.getElementById("mya-agree").addEventListener("change", (e) => (acceptBtn.disabled = !e.target.checked));
+		modal.classList.add("open");
+	}
+
+	list.addEventListener("click", (e) => {
+		const name = e.target.dataset && e.target.dataset.accept;
+		if (name) open(rows.find((r) => r.name === name));
+	});
+	document.getElementById("mya-close").addEventListener("click", close);
+	document.getElementById("mya-cancel").addEventListener("click", close);
+	modal.addEventListener("click", (e) => e.target === modal && close());
+
+	acceptBtn.addEventListener("click", () => {
+		acceptBtn.disabled = true;
+		frappe
+			.call({ method: `${API}.accept_asset`, args: { name: current.name }, type: "POST" })
+			.then(({ message }) => {
+				close();
+				frappe.show_alert({
+					message: __("Asset accepted on {0}", [esc(message.accepted_on_display)]),
+					indicator: "green",
+				});
+				load();
+			})
+			.catch(() => (acceptBtn.disabled = false));
+	});
+
+	// The CSRF token is written after this block, so calls must wait for frappe.ready.
+	frappe.ready(load);
+})();
+</script>
+{% endblock %}

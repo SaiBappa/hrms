@@ -63,6 +63,7 @@ doctype_js = {
 	"Journal Entry": "public/js/erpnext/journal_entry.js",
 	"Delivery Trip": "public/js/erpnext/delivery_trip.js",
 	"Bank Transaction": "public/js/erpnext/bank_transaction.js",
+	"Asset": "public/js/erpnext/asset.js",
 	# HR Documents
 	"HR Policy": "public/js/hr_documents/ai_draft.js",
 	"Contract Clause": "public/js/hr_documents/ai_draft.js",
@@ -186,6 +187,7 @@ before_request = ["hrms.hr_documents.subscription.before_request"]
 
 standard_portal_menu_items = [
 	{"title": "My Documents", "route": "/my-documents", "role": "Employee"},
+	{"title": "My Assets", "route": "/my-assets", "role": "Employee"},
 	{"title": "What's New", "route": "/whats-new"},
 ]
 
@@ -205,6 +207,10 @@ override_doctype_class = {
 # Hook on document methods and events
 
 doc_events = {
+	"Asset Movement": {
+		"on_submit": "hrms.hr.doctype.asset_acceptance.asset_acceptance.sync_asset_movement",
+		"on_cancel": "hrms.hr.doctype.asset_acceptance.asset_acceptance.sync_asset_movement",
+	},
 	"User": {
 		"validate": [
 			"erpnext.setup.doctype.employee.employee.validate_employee_role",
