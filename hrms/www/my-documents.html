@@ -217,7 +217,8 @@
 		});
 	});
 
-	if (document.getElementById("hrd-todo")) load();
+	// The CSRF token is written after this block, so calls must wait for frappe.ready.
+	if (document.getElementById("hrd-todo")) frappe.ready(load);
 })();
 </script>
 {% endblock %}
