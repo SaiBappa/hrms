@@ -1,0 +1,189 @@
+{% extends "templates/web.html" %}
+
+{% block title %}{{ _("What's New") }}{% endblock %}
+
+{% macro type_pill(update_type) -%}
+	{%- set cls = {"New Feature": "feature", "Improvement": "improvement", "Bug Fix": "fix"}.get(update_type, "feature") -%}
+	<span class="wn-pill wn-{{ cls }}">{{ _(update_type) }}</span>
+{%- endmacro %}
+
+{% block page_content %}
+<style>
+	.wn-wrap { max-width: 860px; margin: 0 auto; padding: 8px 0 56px; }
+	.wn-hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+	.wn-hero h1 { font-size: 1.75rem; margin: 0 0 4px; }
+	.wn-sub { color: var(--text-muted, #6b7280); margin: 0; }
+	.wn-manage { font-size: 0.875rem; white-space: nowrap; }
+	.wn-section-title { display: flex; align-items: center; gap: 8px; font-size: 1.15rem; margin: 0 0 12px; }
+	.wn-section-title small { font-weight: 400; color: var(--text-muted, #6b7280); font-size: 0.875rem; }
+
+	/* Coming soon */
+	.wn-soon { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-bottom: 40px; }
+	.wn-soon-card { position: relative; border-radius: 12px; padding: 16px; border: 1px solid #ddd6fe; background: linear-gradient(135deg, #f5f3ff 0%, #eff6ff 100%); overflow: hidden; }
+	.wn-soon-card h3 { font-size: 1rem; margin: 8px 0 6px; }
+	.wn-soon-card .wn-desc { color: #4b5563; font-size: 0.9rem; }
+	.wn-soon-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+	.wn-eta { font-size: 0.8rem; color: #5b21b6; font-weight: 500; }
+	.wn-status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+	.wn-status.in-progress { color: #c2410c; }
+	.wn-status.planned { color: #1d4ed8; }
+	.wn-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+	.wn-status.in-progress .wn-dot { animation: wn-pulse 1.6s ease-in-out infinite; }
+	@keyframes wn-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
+	@media (prefers-reduced-motion: reduce) { .wn-status.in-progress .wn-dot { animation: none; } }
+
+	/* Filters */
+	.wn-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+	.wn-chip { border: 1px solid var(--border-color, #d1d5db); background: #fff; color: inherit; border-radius: 999px; padding: 5px 12px; font-size: 0.85rem; cursor: pointer; }
+	.wn-chip[aria-pressed="true"] { background: var(--text-color, #111827); border-color: var(--text-color, #111827); color: #fff; }
+	.wn-chip .wn-count { opacity: .7; margin-left: 4px; }
+
+	/* Timeline */
+	.wn-month { margin-bottom: 28px; }
+	.wn-month h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted, #6b7280); margin: 0 0 10px; }
+	.wn-list { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 2px solid var(--border-color, #e5e7eb); }
+	.wn-item { position: relative; padding: 0 0 18px 14px; }
+	.wn-item::before { content: ""; position: absolute; left: -25px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid #9ca3af; }
+	.wn-item[data-type="New Feature"]::before { border-color: #7c3aed; }
+	.wn-item[data-type="Improvement"]::before { border-color: #2563eb; }
+	.wn-item[data-type="Bug Fix"]::before { border-color: #16a34a; }
+	.wn-item-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+	.wn-item h4 { font-size: 1rem; margin: 0; }
+	.wn-meta { font-size: 0.8rem; color: var(--text-muted, #6b7280); margin-top: 2px; }
+	.wn-desc { color: #4b5563; font-size: 0.9rem; margin-top: 6px; }
+	.wn-desc p:last-child { margin-bottom: 0; }
+
+	.wn-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+	.wn-feature { background: #ede9fe; color: #5b21b6; }
+	.wn-improvement { background: #dbeafe; color: #1e40af; }
+	.wn-fix { background: #dcfce7; color: #166534; }
+	.wn-new { background: #fef3c7; color: #92400e; }
+
+	.wn-empty { color: var(--text-muted, #6b7280); padding: 32px 0; text-align: center; border: 1px dashed var(--border-color, #e5e7eb); border-radius: 12px; }
+</style>
+
+<div class="wn-wrap">
+	<div class="wn-hero">
+		<div>
+			<h1>{{ _("What's New") }}</h1>
+			<p class="wn-sub">{{ _("New features, improvements and bug fixes — and what's coming next.") }}</p>
+		</div>
+		{% if can_manage %}
+			<a class="wn-manage btn btn-default btn-sm" href="/app/product-update">{{ _("Manage updates") }}</a>
+		{% endif %}
+	</div>
+
+	{% if coming_soon %}
+	<section aria-labelledby="wn-soon-title">
+		<h2 class="wn-section-title" id="wn-soon-title">✨ {{ _("Coming Soon") }}</h2>
+		<div class="wn-soon">
+			{% for item in coming_soon %}
+			<article class="wn-soon-card">
+				<div class="wn-soon-meta">
+					<span class="wn-status {{ 'in-progress' if item.status == 'In Progress' else 'planned' }}">
+						<span class="wn-dot"></span>{{ _(item.status) }}
+					</span>
+					{{ type_pill(item.update_type) }}
+				</div>
+				<h3>{{ item.title | e }}</h3>
+				{% if item.description %}<div class="wn-desc">{{ item.description }}</div>{% endif %}
+				{% if item.expected_by or item.area %}
+				<div class="wn-meta" style="margin-top:10px">
+					{% if item.expected_by %}<span class="wn-eta">{{ _("Expected {0}").format(item.expected_by | e) }}</span>{% endif %}
+					{% if item.expected_by and item.area %} · {% endif %}
+					{% if item.area %}{{ _(item.area) }}{% endif %}
+				</div>
+				{% endif %}
+			</article>
+			{% endfor %}
+		</div>
+	</section>
+	{% endif %}
+
+	<section aria-labelledby="wn-released-title">
+		<h2 class="wn-section-title" id="wn-released-title">
+			{{ _("Recent Changes") }}
+			{% if latest_release_date %}<small>· {{ _("last updated {0}").format(frappe.utils.formatdate(latest_release_date)) }}</small>{% endif %}
+		</h2>
+
+		{% if release_groups %}
+		<div class="wn-filters" role="group" aria-label="{{ _('Filter by type') }}">
+			<button class="wn-chip" data-filter="" aria-pressed="true">{{ _("All") }}</button>
+			<button class="wn-chip" data-filter="New Feature" aria-pressed="false">{{ _("New Features") }}<span class="wn-count">{{ counts["New Feature"] }}</span></button>
+			<button class="wn-chip" data-filter="Improvement" aria-pressed="false">{{ _("Improvements") }}<span class="wn-count">{{ counts["Improvement"] }}</span></button>
+			<button class="wn-chip" data-filter="Bug Fix" aria-pressed="false">{{ _("Bug Fixes") }}<span class="wn-count">{{ counts["Bug Fix"] }}</span></button>
+		</div>
+
+		{% for group in release_groups %}
+		<div class="wn-month">
+			<h3>{{ group.label }}</h3>
+			<ul class="wn-list">
+				{% for entry in group.entries %}
+				<li class="wn-item" data-type="{{ entry.update_type }}" data-date="{{ entry.release_date }}">
+					<div class="wn-item-head">
+						<h4>{{ entry.title | e }}</h4>
+						{{ type_pill(entry.update_type) }}
+						<span class="wn-pill wn-new" hidden>{{ _("New") }}</span>
+					</div>
+					<div class="wn-meta">
+						{{ frappe.utils.formatdate(entry.release_date) }}
+						{% if entry.version %} · v{{ entry.version | e }}{% endif %}
+						{% if entry.area %} · {{ _(entry.area) }}{% endif %}
+					</div>
+					{% if entry.description %}<div class="wn-desc">{{ entry.description }}</div>{% endif %}
+				</li>
+				{% endfor %}
+			</ul>
+		</div>
+		{% endfor %}
+		<p class="wn-empty" id="wn-filter-empty" hidden>{{ _("Nothing of this type yet.") }}</p>
+		{% else %}
+		<p class="wn-empty">{{ _("No updates have been published yet. Check back soon!") }}</p>
+		{% endif %}
+	</section>
+</div>
+
+<script>
+	(function () {
+		// Filter chips
+		const chips = document.querySelectorAll(".wn-chip");
+		const months = document.querySelectorAll(".wn-month");
+		const empty = document.getElementById("wn-filter-empty");
+		chips.forEach((chip) => {
+			chip.addEventListener("click", () => {
+				const filter = chip.dataset.filter;
+				chips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+				let anyVisible = false;
+				months.forEach((month) => {
+					let visibleInMonth = 0;
+					month.querySelectorAll(".wn-item").forEach((item) => {
+						const show = !filter || item.dataset.type === filter;
+						item.hidden = !show;
+						if (show) visibleInMonth++;
+					});
+					month.hidden = visibleInMonth === 0;
+					anyVisible = anyVisible || visibleInMonth > 0;
+				});
+				if (empty) empty.hidden = anyVisible;
+			});
+		});
+
+		// "New" badge on entries released since this viewer last opened the page
+		const KEY = "hrms_whats_new_last_seen";
+		let lastSeen = null;
+		try { lastSeen = localStorage.getItem(KEY); } catch (e) {}
+		const items = document.querySelectorAll(".wn-item");
+		if (lastSeen) {
+			items.forEach((item) => {
+				if (item.dataset.date > lastSeen) {
+					const badge = item.querySelector(".wn-new");
+					if (badge) badge.hidden = false;
+				}
+			});
+		}
+		if (items.length) {
+			try { localStorage.setItem(KEY, items[0].dataset.date); } catch (e) {}
+		}
+	})();
+</script>
+{% endblock %}

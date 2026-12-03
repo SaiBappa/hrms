@@ -1,0 +1,165 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "autoname": "hash",
+ "creation": "2026-12-03 10:00:00.000000",
+ "description": "An entry on the What's New page: a shipped fix or feature, or an item that is coming soon.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "update_type",
+  "status",
+  "column_break_main",
+  "published",
+  "release_date",
+  "version",
+  "expected_by",
+  "area",
+  "section_break_description",
+  "description",
+  "section_break_source",
+  "source_commit",
+  "source_message"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Title",
+   "reqd": 1
+  },
+  {
+   "default": "New Feature",
+   "fieldname": "update_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Type",
+   "options": "New Feature\nImprovement\nBug Fix",
+   "reqd": 1
+  },
+  {
+   "default": "Released",
+   "description": "Released entries appear under the timeline. In Progress and Planned entries appear under Coming Soon.",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Released\nIn Progress\nPlanned",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "description": "Only published entries are shown to users.",
+   "fieldname": "published",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Published"
+  },
+  {
+   "default": "Today",
+   "depends_on": "eval:doc.status=='Released'",
+   "fieldname": "release_date",
+   "fieldtype": "Date",
+   "label": "Release Date",
+   "mandatory_depends_on": "eval:doc.status=='Released'"
+  },
+  {
+   "depends_on": "eval:doc.status=='Released'",
+   "fieldname": "version",
+   "fieldtype": "Data",
+   "label": "Version"
+  },
+  {
+   "depends_on": "eval:doc.status!='Released'",
+   "description": "Shown to users as a rough timeframe, e.g. \"January 2027\" or \"Q1 2027\".",
+   "fieldname": "expected_by",
+   "fieldtype": "Data",
+   "label": "Expected By"
+  },
+  {
+   "fieldname": "area",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Area",
+   "options": "\nGeneral\nEmployee App\nAttendance & Shifts\nLeave\nExpenses & Advances\nPayroll\nRecruitment\nPerformance\nHR Documents"
+  },
+  {
+   "fieldname": "section_break_description",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Text Editor",
+   "label": "Description"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_break_source",
+   "fieldtype": "Section Break",
+   "label": "Source"
+  },
+  {
+   "description": "Set when the entry was imported from a git commit.",
+   "fieldname": "source_commit",
+   "fieldtype": "Data",
+   "label": "Source Commit",
+   "read_only": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "source_message",
+   "fieldtype": "Small Text",
+   "label": "Source Commit Message",
+   "read_only": 1
+  }
+ ],
+ "icon": "gift",
+ "links": [],
+ "modified": "2026-12-03 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HR",
+ "name": "Product Update",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "import": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "title",
+ "track_changes": 1
+}
