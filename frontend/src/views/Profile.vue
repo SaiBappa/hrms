@@ -91,6 +91,25 @@
 										class="h-5 w-5 text-gray-500"
 									/>
 								</router-link>
+								<!-- served by Frappe at /my-assets, outside this app's router -->
+								<a
+									href="/my-assets"
+									class="flex flex-row cursor-pointer flex-start p-4 items-center justify-between border-b"
+								>
+									<div class="flex flex-row items-center gap-3 grow">
+										<FeatherIcon
+											name="monitor"
+											class="h-5 w-5 text-gray-500"
+										/>
+										<div class="text-base font-normal text-gray-800">
+											{{ __("My Assets") }}
+										</div>
+									</div>
+									<FeatherIcon
+										name="chevron-right"
+										class="h-5 w-5 text-gray-500"
+									/>
+								</a>
 								<!-- served by Frappe at /whats-new, outside this app's router -->
 								<a
 									href="/whats-new"

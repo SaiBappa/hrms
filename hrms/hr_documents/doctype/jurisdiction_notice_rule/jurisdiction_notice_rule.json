@@ -1,0 +1,45 @@
+{
+ "actions": [],
+ "creation": "2026-11-28 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "min_service_months",
+  "notice_days",
+  "note"
+ ],
+ "fields": [
+  {
+   "fieldname": "min_service_months",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Service From (Months)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "notice_days",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Notice (Days)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Note"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-28 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HR Documents",
+ "name": "Jurisdiction Notice Rule",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

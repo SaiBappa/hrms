@@ -1,0 +1,400 @@
+{
+ "actions": [],
+ "creation": "2026-11-28 18:00:00.000000",
+ "default_print_format": "Job Description",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "designation",
+  "company",
+  "department",
+  "cb_1",
+  "status",
+  "version",
+  "previous_version",
+  "effective_date",
+  "sb_identity",
+  "reports_to",
+  "direct_reports",
+  "cb_2",
+  "location",
+  "employment_category",
+  "requires_ack",
+  "sb_purpose",
+  "purpose",
+  "sb_resp",
+  "responsibilities",
+  "sb_kpi",
+  "kpis",
+  "cb_3",
+  "authority",
+  "sb_req",
+  "qualifications",
+  "cb_4",
+  "skills",
+  "sb_work",
+  "working_conditions",
+  "cb_5",
+  "infosec_responsibilities",
+  "sb_levels",
+  "levels",
+  "sb_approval",
+  "approved_by",
+  "approved_on",
+  "cb_6",
+  "current_round",
+  "round_started_on",
+  "content_hash",
+  "sb_ai",
+  "ai_generated",
+  "ai_draft_request",
+  "cb_ai",
+  "ai_notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "designation",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Designation",
+   "options": "Designation",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "remember_last_selected_value": 1,
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Department",
+   "options": "Department"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 0,
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nHR Review\nDepartment Head Review\nApproved\nSuperseded",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "version",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Version",
+   "read_only": 1
+  },
+  {
+   "fieldname": "previous_version",
+   "fieldtype": "Link",
+   "label": "Previous Version",
+   "options": "Job Description",
+   "read_only": 1
+  },
+  {
+   "fieldname": "effective_date",
+   "fieldtype": "Date",
+   "label": "Effective From",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_identity",
+   "fieldtype": "Section Break",
+   "label": "Job Identity"
+  },
+  {
+   "fieldname": "reports_to",
+   "fieldtype": "Link",
+   "label": "Reports To",
+   "options": "Designation"
+  },
+  {
+   "description": "Roles that report to this role, one per line.",
+   "fieldname": "direct_reports",
+   "fieldtype": "Small Text",
+   "label": "Direct Reports"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Data",
+   "label": "Work Location"
+  },
+  {
+   "fieldname": "employment_category",
+   "fieldtype": "Select",
+   "label": "Employment Category",
+   "options": "\nTemporary\nFixed-term\nPermanent"
+  },
+  {
+   "default": "1",
+   "fieldname": "requires_ack",
+   "fieldtype": "Check",
+   "label": "Employees Must Acknowledge"
+  },
+  {
+   "fieldname": "sb_purpose",
+   "fieldtype": "Section Break",
+   "label": "Purpose of the Role"
+  },
+  {
+   "description": "Two or three sentences on why the role exists.",
+   "fieldname": "purpose",
+   "fieldtype": "Small Text",
+   "label": "Purpose"
+  },
+  {
+   "fieldname": "sb_resp",
+   "fieldtype": "Section Break",
+   "label": "Key Responsibilities"
+  },
+  {
+   "description": "Grouped by area, 8 to 15 items.",
+   "fieldname": "responsibilities",
+   "fieldtype": "Text Editor",
+   "label": "Key Responsibilities"
+  },
+  {
+   "fieldname": "sb_kpi",
+   "fieldtype": "Section Break",
+   "label": "Performance and Authority"
+  },
+  {
+   "fieldname": "kpis",
+   "fieldtype": "Text Editor",
+   "label": "Key Performance Indicators"
+  },
+  {
+   "fieldname": "cb_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "What the role can approve, spend or sign.",
+   "fieldname": "authority",
+   "fieldtype": "Text Editor",
+   "label": "Authority and Decision Limits"
+  },
+  {
+   "fieldname": "sb_req",
+   "fieldtype": "Section Break",
+   "label": "Requirements"
+  },
+  {
+   "description": "Separate required from preferred.",
+   "fieldname": "qualifications",
+   "fieldtype": "Text Editor",
+   "label": "Qualifications and Experience"
+  },
+  {
+   "fieldname": "cb_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Starts from the Designation's skills.",
+   "fieldname": "skills",
+   "fieldtype": "Text Editor",
+   "label": "Skills and Competencies"
+  },
+  {
+   "fieldname": "sb_work",
+   "fieldtype": "Section Break",
+   "label": "Working Conditions and Information Security"
+  },
+  {
+   "description": "Hours, travel, on-call, physical demands.",
+   "fieldname": "working_conditions",
+   "fieldtype": "Text Editor",
+   "label": "Working Conditions"
+  },
+  {
+   "fieldname": "cb_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Data handled, systems accessed, policies that apply (ISO 27001 A.5.2, A.6.2).",
+   "fieldname": "infosec_responsibilities",
+   "fieldtype": "Text Editor",
+   "label": "Information Security Responsibilities"
+  },
+  {
+   "description": "Only what changes at each grade. Grades come from Employee Grade.",
+   "fieldname": "sb_levels",
+   "fieldtype": "Section Break",
+   "label": "Levels"
+  },
+  {
+   "fieldname": "levels",
+   "fieldtype": "Table",
+   "label": "Levels",
+   "options": "Job Description Level"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sb_approval",
+   "fieldtype": "Section Break",
+   "label": "Approval and Acknowledgement"
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approved_on",
+   "fieldtype": "Date",
+   "label": "Approved On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_6",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "current_round",
+   "fieldtype": "Data",
+   "label": "Acknowledgement Round",
+   "read_only": 1
+  },
+  {
+   "fieldname": "round_started_on",
+   "fieldtype": "Date",
+   "label": "Round Started On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "content_hash",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Content Hash",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "ai_generated",
+   "fieldname": "sb_ai",
+   "fieldtype": "Section Break",
+   "label": "AI Draft"
+  },
+  {
+   "fieldname": "ai_generated",
+   "fieldtype": "Check",
+   "label": "AI Generated",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ai_draft_request",
+   "fieldtype": "Link",
+   "label": "AI Draft Request",
+   "options": "AI Draft Request",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_ai",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ai_notes",
+   "fieldtype": "Small Text",
+   "label": "Notes for the Reviewer",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-11-28 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HR Documents",
+ "name": "Job Description",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Department Head",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Director",
+   "share": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "search_fields": "designation,company,status",
+ "show_title_field_in_link": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "designation",
+ "track_changes": 1
+}

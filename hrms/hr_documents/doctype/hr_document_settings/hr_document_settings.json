@@ -1,0 +1,341 @@
+{
+ "actions": [],
+ "autoname": "field:company",
+ "creation": "2026-11-28 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "default_jurisdiction",
+  "cb_1",
+  "director_approval_salary_threshold",
+  "default_notice_period_days",
+  "sb_brand",
+  "letter_head",
+  "logo",
+  "primary_colour",
+  "cb_2",
+  "font_family",
+  "footer_text",
+  "sb_sign",
+  "authorised_signatory",
+  "signatory_name",
+  "cb_3",
+  "signatory_title",
+  "signature_image",
+  "sb_map",
+  "category_map",
+  "sb_rem",
+  "expiry_reminder_days",
+  "passport_reminder_days",
+  "cb_4",
+  "probation_reminder_days",
+  "sb_ack",
+  "ack_due_days",
+  "annual_ack_month",
+  "cb_ack",
+  "ack_escalation_days",
+  "policy_review_reminder_days",
+  "sb_ai",
+  "ai_enabled",
+  "ai_api_key",
+  "ai_model",
+  "ai_monthly_token_budget",
+  "cb_ai",
+  "ai_industry",
+  "ai_style_notes",
+  "ai_web_research"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "default_jurisdiction",
+   "fieldtype": "Link",
+   "label": "Default Jurisdiction",
+   "options": "Jurisdiction",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Contracts with total monthly pay above this go to a Director. 0 means never.",
+   "fieldname": "director_approval_salary_threshold",
+   "fieldtype": "Currency",
+   "label": "Director Approval Above (Monthly Pay)"
+  },
+  {
+   "default": "30",
+   "fieldname": "default_notice_period_days",
+   "fieldtype": "Int",
+   "label": "Default Notice Period (Days)"
+  },
+  {
+   "fieldname": "sb_brand",
+   "fieldtype": "Section Break",
+   "label": "Branding"
+  },
+  {
+   "fieldname": "letter_head",
+   "fieldtype": "Link",
+   "label": "Letter Head",
+   "options": "Letter Head"
+  },
+  {
+   "fieldname": "logo",
+   "fieldtype": "Attach Image",
+   "label": "Logo"
+  },
+  {
+   "default": "#1F3A5F",
+   "fieldname": "primary_colour",
+   "fieldtype": "Color",
+   "label": "Primary Colour"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Inter",
+   "fieldname": "font_family",
+   "fieldtype": "Select",
+   "label": "Font",
+   "options": "Inter\nHelvetica\nArial\nGeorgia\nTimes New Roman"
+  },
+  {
+   "description": "Registration number, address, contact. Printed on every page.",
+   "fieldname": "footer_text",
+   "fieldtype": "Small Text",
+   "label": "Footer Text"
+  },
+  {
+   "fieldname": "sb_sign",
+   "fieldtype": "Section Break",
+   "label": "Authorised Signatory"
+  },
+  {
+   "fieldname": "authorised_signatory",
+   "fieldtype": "Link",
+   "label": "Signatory (Employee)",
+   "options": "Employee"
+  },
+  {
+   "fetch_from": "authorised_signatory.employee_name",
+   "fetch_if_empty": 1,
+   "fieldname": "signatory_name",
+   "fieldtype": "Data",
+   "label": "Signatory Name"
+  },
+  {
+   "fieldname": "cb_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "authorised_signatory.designation",
+   "fetch_if_empty": 1,
+   "fieldname": "signatory_title",
+   "fieldtype": "Data",
+   "label": "Signatory Title"
+  },
+  {
+   "fieldname": "signature_image",
+   "fieldtype": "Attach Image",
+   "label": "Signature Image"
+  },
+  {
+   "description": "Used to pick a contract category when generating contracts.",
+   "fieldname": "sb_map",
+   "fieldtype": "Section Break",
+   "label": "Contract Category by Employment Type"
+  },
+  {
+   "fieldname": "category_map",
+   "fieldtype": "Table",
+   "label": "Category Map",
+   "options": "Contract Category Map"
+  },
+  {
+   "fieldname": "sb_rem",
+   "fieldtype": "Section Break",
+   "label": "Reminders"
+  },
+  {
+   "default": "90,60,30,7",
+   "description": "Days before a contract, work permit or visa expires. Comma separated.",
+   "fieldname": "expiry_reminder_days",
+   "fieldtype": "Data",
+   "label": "Expiry Reminder Days"
+  },
+  {
+   "default": "180,90",
+   "fieldname": "passport_reminder_days",
+   "fieldtype": "Data",
+   "label": "Passport Reminder Days"
+  },
+  {
+   "fieldname": "cb_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "14",
+   "fieldname": "probation_reminder_days",
+   "fieldtype": "Int",
+   "label": "Probation Reminder (Days Before)"
+  },
+  {
+   "fieldname": "sb_ack",
+   "fieldtype": "Section Break",
+   "label": "Policy Acknowledgements"
+  },
+  {
+   "default": "7",
+   "description": "New hires and new rounds get this long before an acknowledgement is overdue.",
+   "fieldname": "ack_due_days",
+   "fieldtype": "Int",
+   "label": "Days to Acknowledge"
+  },
+  {
+   "default": "January",
+   "fieldname": "annual_ack_month",
+   "fieldtype": "Select",
+   "label": "Annual Round Month",
+   "options": "January\nFebruary\nMarch\nApril\nMay\nJune\nJuly\nAugust\nSeptember\nOctober\nNovember\nDecember"
+  },
+  {
+   "fieldname": "cb_ack",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "14",
+   "description": "Overdue acknowledgements go to the employee's manager and HR after this many days.",
+   "fieldname": "ack_escalation_days",
+   "fieldtype": "Int",
+   "label": "Escalate After (Days Overdue)"
+  },
+  {
+   "default": "30",
+   "fieldname": "policy_review_reminder_days",
+   "fieldtype": "Int",
+   "label": "Policy Review Reminder (Days Before)"
+  },
+  {
+   "description": "Drafts job descriptions, policies and contract clauses with Claude. Prompts carry only role, department, company and your notes, never employee data. Every draft needs human approval.",
+   "fieldname": "sb_ai",
+   "fieldtype": "Section Break",
+   "label": "AI Drafting"
+  },
+  {
+   "fieldname": "ai_enabled",
+   "fieldtype": "Check",
+   "label": "Enable AI Drafting"
+  },
+  {
+   "depends_on": "ai_enabled",
+   "fieldname": "ai_api_key",
+   "fieldtype": "Password",
+   "label": "Anthropic API Key",
+   "length": 200
+  },
+  {
+   "default": "claude-opus-5-5",
+   "depends_on": "ai_enabled",
+   "fieldname": "ai_model",
+   "fieldtype": "Data",
+   "label": "Model"
+  },
+  {
+   "default": "2000000",
+   "depends_on": "ai_enabled",
+   "description": "Requests stop when this many tokens have been used this calendar month. 0 means no limit.",
+   "fieldname": "ai_monthly_token_budget",
+   "fieldtype": "Int",
+   "label": "Monthly Token Budget"
+  },
+  {
+   "fieldname": "cb_ai",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "ai_enabled",
+   "description": "e.g. Resort hospitality. Helps the drafts fit your business.",
+   "fieldname": "ai_industry",
+   "fieldtype": "Data",
+   "label": "Industry"
+  },
+  {
+   "depends_on": "ai_enabled",
+   "description": "Tone and conventions every draft should follow, e.g. 'Plain English, British spelling, address the employee as you.'",
+   "fieldname": "ai_style_notes",
+   "fieldtype": "Small Text",
+   "label": "House Style"
+  },
+  {
+   "default": "1",
+   "depends_on": "ai_enabled",
+   "description": "Policy and clause drafts first search the web and list their sources for the reviewer.",
+   "fieldname": "ai_web_research",
+   "fieldtype": "Check",
+   "label": "Research Policies and Clauses on the Web"
+  }
+ ],
+ "links": [],
+ "modified": "2026-11-28 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HR Documents",
+ "name": "HR Document Settings",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR User",
+   "share": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

@@ -51,7 +51,11 @@ app_include_icons = ["/assets/hrms/icons/module-icons.svg"]
 
 # include js in doctype views
 doctype_js = {
-	"Employee": ["public/js/erpnext/employee.js", "public/js/erpnext/employee_overview.js"],
+	"Employee": [
+		"public/js/erpnext/employee.js",
+		"public/js/erpnext/employee_overview.js",
+		"public/js/hr_documents/employee.js",
+	],
 	"Company": "public/js/erpnext/company.js",
 	"Department": "public/js/erpnext/department.js",
 	"Timesheet": "public/js/erpnext/timesheet.js",
@@ -59,6 +63,11 @@ doctype_js = {
 	"Journal Entry": "public/js/erpnext/journal_entry.js",
 	"Delivery Trip": "public/js/erpnext/delivery_trip.js",
 	"Bank Transaction": "public/js/erpnext/bank_transaction.js",
+	"Asset": "public/js/erpnext/asset.js",
+	# HR Documents
+	"HR Policy": "public/js/hr_documents/ai_draft.js",
+	"Contract Clause": "public/js/hr_documents/ai_draft.js",
+	"Job Description": "public/js/hr_documents/ai_draft.js",
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -83,10 +92,6 @@ calendars = ["Leave Application"]
 # automatically create page for each record of this doctype
 website_generators = ["Job Opening"]
 
-standard_portal_menu_items = [
-	{"title": "What's New", "route": "/whats-new"},
-]
-
 website_route_rules = [
 	{"from_route": "/hrms/<path:app_path>", "to_route": "hrms"},
 	{"from_route": "/hr/<path:app_path>", "to_route": "roster"},
@@ -98,6 +103,8 @@ website_route_rules = [
 jinja = {
 	"methods": [
 		"hrms.utils.get_country",
+		"hrms.hr_documents.contracts.render.render_contract_html",
+		"hrms.hr_documents.job_descriptions.render.render_jd_html",
 	],
 }
 
@@ -105,9 +112,10 @@ jinja = {
 # ------------
 
 # before_install = "hrms.install.before_install"
-after_install = "hrms.install.after_install"
+after_install = ["hrms.install.after_install", "hrms.hr_documents.subscription.after_migrate"]
 after_migrate = [
 	"hrms.setup.update_select_perm_after_install",
+	"hrms.hr_documents.subscription.after_migrate",
 	"hrms.hr.doctype.product_update.product_update.import_from_git_after_migrate",
 ]
 
@@ -155,13 +163,33 @@ before_app_uninstall = "hrms.setup.before_app_uninstall"
 # -----------
 # Permissions evaluated in scripted ways
 
-# permission_query_conditions = {
-# 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
-# }
-#
-# has_permission = {
-# 	"Event": "frappe.desk.doctype.event.event.has_permission",
-# }
+# HR Documents is a separate subscription; see hrms/hr_documents/subscription.py
+_hr_documents_doctypes = (
+	"AI Draft Request",
+	"Contract Clause",
+	"Contract Template",
+	"Document Acknowledgement",
+	"Employee Contract",
+	"HR Document Settings",
+	"HR Policy",
+	"Job Description",
+	"Jurisdiction",
+)
+
+permission_query_conditions = {
+	doctype: "hrms.hr_documents.subscription.get_permission_query_conditions"
+	for doctype in _hr_documents_doctypes
+}
+
+has_permission = {doctype: "hrms.hr_documents.subscription.has_permission" for doctype in _hr_documents_doctypes}
+
+before_request = ["hrms.hr_documents.subscription.before_request"]
+
+standard_portal_menu_items = [
+	{"title": "My Documents", "route": "/my-documents", "role": "Employee"},
+	{"title": "My Assets", "route": "/my-assets", "role": "Employee"},
+	{"title": "What's New", "route": "/whats-new"},
+]
 
 # DocType Class
 # ---------------
@@ -179,11 +207,16 @@ override_doctype_class = {
 # Hook on document methods and events
 
 doc_events = {
+	"Asset Movement": {
+		"on_submit": "hrms.hr.doctype.asset_acceptance.asset_acceptance.sync_asset_movement",
+		"on_cancel": "hrms.hr.doctype.asset_acceptance.asset_acceptance.sync_asset_movement",
+	},
 	"User": {
 		"validate": [
 			"erpnext.setup.doctype.employee.employee.validate_employee_role",
 			"hrms.overrides.employee_master.update_approver_user_roles",
 		],
+		"before_insert": "hrms.hr_documents.subscription.block_module_for_new_user",
 	},
 	"Company": {
 		"validate": "hrms.overrides.company.validate_default_accounts",
@@ -228,6 +261,7 @@ doc_events = {
 		"on_update": [
 			"hrms.overrides.employee_master.update_approver_role",
 			"hrms.overrides.employee_master.publish_update",
+			"hrms.hr_documents.subscription.on_employee_update",
 		],
 		"after_insert": [
 			"hrms.overrides.employee_master.update_job_applicant_and_offer",
@@ -281,6 +315,7 @@ scheduler_events = {
 		"hrms.hr.doctype.shift_assignment.shift_assignment.mark_expired_shift_assignments_as_inactive",
 		"hrms.hr.doctype.job_opening.job_opening.close_expired_job_openings",
 		"hrms.telemetry.capture_daily_attendance_pulse",
+		"hrms.hr_documents.subscription.daily",
 	],
 	"daily_long": [
 		"hrms.hr.doctype.leave_ledger_entry.leave_ledger_entry.process_expired_allocation",
