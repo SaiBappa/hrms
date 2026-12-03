@@ -83,6 +83,10 @@ calendars = ["Leave Application"]
 # automatically create page for each record of this doctype
 website_generators = ["Job Opening"]
 
+standard_portal_menu_items = [
+	{"title": "What's New", "route": "/whats-new"},
+]
+
 website_route_rules = [
 	{"from_route": "/hrms/<path:app_path>", "to_route": "hrms"},
 	{"from_route": "/hr/<path:app_path>", "to_route": "roster"},
@@ -102,7 +106,10 @@ jinja = {
 
 # before_install = "hrms.install.before_install"
 after_install = "hrms.install.after_install"
-after_migrate = "hrms.setup.update_select_perm_after_install"
+after_migrate = [
+	"hrms.setup.update_select_perm_after_install",
+	"hrms.hr.doctype.product_update.product_update.import_from_git_after_migrate",
+]
 
 setup_wizard_requires = "assets/hrms/js/setup_wizard.js"
 setup_wizard_stages = "hrms.setup_wizard.get_setup_stages"
